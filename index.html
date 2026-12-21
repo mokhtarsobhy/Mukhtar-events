@@ -909,5 +909,40 @@ input,select,textarea{font-size:max(16px,1rem)}
   });
 })();
 </script>
+<!-- عدّاد زيارات مجاني (CountAPI) — زيارات وضغطات واتساب، إجمالي ويومي بتوقيت الرياض -->
+<script>
+(function(){
+  var BASE='https://countapi.mileshilliard.com/api/v1/hit/';
+  var day;
+  try{day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+  catch(e){day=new Date().toISOString().slice(0,10);}
+  function hit(key){try{fetch(BASE+key,{keepalive:true}).catch(function(){});}catch(e){}}
+  function countVisit(){
+    hit('mokhtarwedding-landing-visits');
+    hit('mokhtarwedding-landing-visits-'+day);
+  }
+  try{
+    if(!sessionStorage.getItem('mokhtar_visit_counted')){
+      sessionStorage.setItem('mokhtar_visit_counted','1');
+      countVisit();
+    }
+  }catch(e){countVisit();}
+  function countWhatsApp(){
+    hit('mokhtarwedding-landing-whatsapp-clicks');
+    hit('mokhtarwedding-landing-whatsapp-clicks-'+day);
+  }
+  document.addEventListener('click',function(e){
+    var a=(e.target&&e.target.closest)?e.target.closest('a[href*="wa.me/966506915030"]'):null;
+    if(a)countWhatsApp();
+  },true);
+  document.addEventListener('submit',function(e){
+    var form=e.target;
+    if(!form||form.id!=='bookingForm')return;
+    var val=function(id){var el=document.getElementById(id);return el?el.value.trim():'';};
+    var venue=form.querySelector('input[name=venue]:checked');
+    if(val('fName')&&val('fOccasion')&&val('fDate')&&Number(val('fGuests'))>=1&&venue)countWhatsApp();
+  },true);
+})();
+</script>
 </body>
 </html>
